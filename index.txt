@@ -3034,5 +3034,41 @@
       openWelcomeModal();
     });
   </script>
+<script type="module">
+  import { initializeApp } from "https://gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getDatabase, ref, set, onValue, get } from "https://gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyBcmhqnqDJwGG1NeBGPaHs8QY4Qa9LoRJ0",
+    authDomain: "cvshop-67dd4.firebaseapp.com",
+    databaseURL: "https://cvshop-67dd4-default-rtdb.firebaseio.com",
+    projectId: "cvshop-67dd4"
+  });
+  const dbRef = ref(getDatabase(app), 'cvshop_online');
+  const MY_USER_KEY = 'cvshop_my_login_user';
+
+  const origSave = window.saveState;
+  window.saveState = function() {
+    origSave();
+    const copy = JSON.parse(JSON.stringify(state));
+    if (copy.currentUser) localStorage.setItem(MY_USER_KEY, copy.currentUser);
+    else localStorage.removeItem(MY_USER_KEY);
+    delete copy.currentUser;
+    set(dbRef, copy);
+  };
+
+  get(dbRef).then(snap => {
+    if (!snap.exists()) { saveState(); }
+    onValue(dbRef, s => {
+      if (!s.exists()) return;
+      const myUser = localStorage.getItem(MY_USER_KEY) || null;
+      state = Object.assign(getCloneDefaultState(), s.val(), { currentUser: myUser });
+      updateUserUI(); renderNoticesAndBank(); renderShopSections(); renderOrders();
+    });
+  });
+</script>
+</body>
+</html>
+
 </body>
 </html>
